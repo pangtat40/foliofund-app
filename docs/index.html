@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FolioFund — community archive digitization fund</title>
+<meta name="description" content="Fund community archive digitization batch by batch. Validators fetch each manifest and an LLM judges it against the campaign standard under GenLayer consensus.">
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="FolioFund logo" width="72" height="72">
+  <div>
+    <h1>FolioFund</h1>
+    <p>Community archive digitization, funded batch by batch and judged
+    on-chain: GenLayer validators fetch each archivist's manifest and an
+    LLM checks it against the campaign standard under consensus —
+    APPROVE, CORRECT, REJECT, or DUPLICATE — with bonded challenges and
+    pro-rata refunds. No admin backdoor.</p>
+    <p class="muted" id="status">Loading…</p>
+    <p class="muted">
+      <a href="https://explorer-studio.genlayer.com/address/0xeEB23dA937fFd64f887492771644a9B84A327E7C" target="_blank" rel="noopener">Contract on Studionet explorer</a> ·
+      <a href="https://github.com/pangtat40/foliofund-app" target="_blank" rel="noopener">Source on GitHub</a>
+    </p>
+  </div>
+</header>
+
+<section class="card">
+  <h2>1 · Demo wallet (writes only)</h2>
+  <p>Browsing campaigns below is read-only and needs no wallet. To send
+  transactions, create a clearly-labelled <strong>demo wallet</strong>: a
+  throwaway account generated in your browser, funded by Studionet's
+  simulation faucet. It holds no real value — never send real funds to it.</p>
+  <div class="row">
+    <button id="btn-wallet">Create demo wallet</button>
+    <button id="btn-fund">Fund from Studionet faucet</button>
+    <span>Balance: <strong id="wallet-balance">—</strong></span>
+  </div>
+  <p class="muted" id="wallet-status">No demo wallet yet.</p>
+</section>
+
+<section>
+  <div class="row spread">
+    <h2>2 · Campaigns &amp; batches (live contract reads)</h2>
+    <button id="btn-refresh">Refresh</button>
+  </div>
+  <div id="campaigns"></div>
+</section>
+
+<section class="card">
+  <h2>3 · Open a campaign (sponsor)</h2>
+  <form id="create-form">
+    <label>Title <input name="title" required maxlength="120" value="Example Domain digitization drive"></label>
+    <label>Collection <textarea name="collection" required rows="2">Public documentation-example domains and their landing pages, digitized batch by batch with a manifest page per batch.</textarea></label>
+    <label>Manifest standard <textarea name="standard" required rows="4">A valid batch manifest page must contain all three elements: (1) it states the domain is for use in documentation examples; (2) it states no permission is needed for that use; (3) it warns the domain is not a service and should not be relied on for testing and monitoring. APPROVE only when all three are present. CORRECT when exactly one element is missing. REJECT when unrelated or two or more elements are missing. DUPLICATE when the same item was already accepted.</textarea></label>
+    <div class="grid">
+      <label>Reward / batch (GEN) <input name="reward" type="number" step="0.1" min="0.1" value="1"></label>
+      <label>Challenge bond (GEN) <input name="bond" type="number" step="0.1" min="0.1" value="0.2"></label>
+      <label>Initial funding (GEN) <input name="funding" type="number" step="0.5" min="0.5" value="3"></label>
+      <label>Max batches <input name="max_batches" type="number" min="1" value="3"></label>
+      <label>Duration (seconds) <input name="duration" type="number" min="60" value="86400"></label>
+      <label>Challenge window (s) <input name="challenge_window" type="number" min="60" value="300"></label>
+      <label>Correction window (s) <input name="correction_window" type="number" min="60" value="3600"></label>
+    </div>
+    <button type="submit">Create + fund campaign (transaction)</button>
+  </form>
+  <p class="muted">Then submit a batch with manifest
+  <code>https://example.com/</code> and press “Review” — validators fetch
+  the page and the LLM verdict appears on the batch card.</p>
+</section>
+
+<section class="card">
+  <h2>Transaction log</h2>
+  <p class="muted">Writes show submitted → pending (consensus) →
+  finalized/failed. Reads never appear here.</p>
+  <div id="txlog"></div>
+</section>
+
+<footer class="muted">
+  FolioFund Intelligent Contract on GenLayer Studionet (chain 61999).
+  Judgment happens inside consensus via <code>gl.vm.run_nondet_unsafe</code>
+  with closed verdict sets; all page/party text is fenced as untrusted.
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

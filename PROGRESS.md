@@ -8,8 +8,8 @@ Updated 2026-12-14 (Builder Project package finished after user "Lanjut").
   HTTP 200, page renders, config points at production contract).
 - Repo: https://github.com/pangtat40/foliofund-app
 - Production contract (Studionet, chain 61999):
-  0xeEB23dA937fFd64f887492771644a9B84A327E7C
-  Explorer: https://explorer-studio.genlayer.com/address/0xeEB23dA937fFd64f887492771644a9B84A327E7C
+  0xA38fb625cC80dDBef01ae33100A7814CCccaEFf3
+  Explorer: https://explorer-studio.genlayer.com/address/0xA38fb625cC80dDBef01ae33100A7814CCccaEFf3
   Live reads verified 2026-12-14 via genlayer-js readContract:
   campaign_count=2, batch_count=3, contract_balance=0 (matches demo).
 

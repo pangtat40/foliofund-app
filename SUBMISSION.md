@@ -2,7 +2,7 @@
 
 Prepared 2026-12-14. Live app: https://pangtat40.github.io/foliofund-app/
 Repo: https://github.com/pangtat40/foliofund-app
-Contract (Studionet): https://explorer-studio.genlayer.com/address/0xeEB23dA937fFd64f887492771644a9B84A327E7C
+Contract (Studionet): https://explorer-studio.genlayer.com/address/0xA38fb625cC80dDBef01ae33100A7814CCccaEFf3
 
 ## 01 Identity
 
@@ -79,7 +79,7 @@ Instruction: Close the campaign from its card, finalize the close, then "Claim r
 Following the how-to on the live app: a new campaign card appears after funding; submitting the example manifest creates a batch with the reward reserved; clicking Review returns an LLM verdict under validator consensus (APPROVE for https://example.com/); Finalize & pay releases the reward, and closing the campaign lets the sponsor claim a pro-rata refund. All state is read live from the Studionet contract linked below.
 
 **Contract Link 1:**
-https://explorer-studio.genlayer.com/address/0xeEB23dA937fFd64f887492771644a9B84A327E7C
+https://explorer-studio.genlayer.com/address/0xA38fb625cC80dDBef01ae33100A7814CCccaEFf3
 
 ## Phone steps for the user
 

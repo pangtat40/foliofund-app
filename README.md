@@ -2,7 +2,7 @@
 
 **Live app:** https://pangtat40.github.io/foliofund-app/
 **Contract (GenLayer Studionet, chain 61999):**
-[`0xeEB23dA937fFd64f887492771644a9B84A327E7C`](https://explorer-studio.genlayer.com/address/0xeEB23dA937fFd64f887492771644a9B84A327E7C)
+[`0xA38fb625cC80dDBef01ae33100A7814CCccaEFf3`](https://explorer-studio.genlayer.com/address/0xA38fb625cC80dDBef01ae33100A7814CCccaEFf3)
 
 FolioFund funds the digitization of community archives — parish
 registers, local newspaper back-catalogues, oral-history collections —
@@ -18,6 +18,24 @@ face a bonded challenge window with counter-evidence re-judgment
 (`UPHOLD` / `OVERTURN` / `INCONCLUSIVE`). Unused pool refunds
 contributors pro-rata. There is no admin, owner-withdraw, or pause
 path — money moves only through the state machine.
+
+**Evidence-fetch failure never locks funds** (reviewer fix,
+2026-12-15): if a page persistently fails both render and GET, judging
+returns a complete result under the same validator check instead of
+raising. In adjudication that is `INCONCLUSIVE`: the approval stands,
+the archivist is paid the reserved reward, and the challenger bond is
+refunded — an unreachable counter-evidence URL proves nothing either
+way, so neither side is punished (forfeiting the bond would punish a
+challenger for a hosting/DNS failure; overturning would punish the
+archivist for evidence nobody could read). The batch settles, pending
+count drops, and campaign refunds can open. Symmetrically, a manifest
+that cannot be fetched at review returns `CORRECT` (one correction
+round with a reachable URL; `REJECT` on round 2), freeing the
+reservation instead of stranding it in `SUBMITTED`. Live proof:
+`tests/integration/demo_reviewer_fix.mjs` against the contract above —
+dead counter-evidence (`*.invalid`) → `INCONCLUSIVE` → PAID, bond
+refunded, close + refund claimed, contract balance 0, then a normal
+approve → finalize path.
 
 ## Why GenLayer
 
@@ -75,12 +93,14 @@ npm run build                                               # frontend -> docs/
   being available (the deployed contract keeps its proven pinned
   runner `py-genlayer:1jb45aa8…`).
 - **Direct tests:** written for approve/challenge/uphold,
-  correct/resubmit/finalize, reject, access control, and refunds with
-  mocked web/LLM. In the build environment, genlayer-test 0.30.2's
-  direct loader failed to import the contract
-  (`unexpected end of memory`, GenVM bundles rc19 and rc16) — an
-  environment/tooling blocker, reproduced outside pytest as a hang.
-  Next step on a healthy machine: `pytest tests/direct/ -v`.
+  correct/resubmit/finalize, reject, access control, refunds, and
+  evidence-fetch failure (dead counter-evidence → `INCONCLUSIVE`
+  settlement; dead manifest → `CORRECT`) with mocked web/LLM. In the
+  build environment, genlayer-test's direct loader still fails to
+  import the contract (`unexpected end of memory`, re-verified
+  2026-12-15) — an environment/tooling blocker. Next step on a
+  healthy machine: `pytest tests/direct/ -v`. The fetch-failure paths
+  are proven live on Studionet instead (see above).
 - **Integration:** `tests/integration/test_studionet.mjs` deploys fresh
   to Studionet and runs create → submit → review with real consensus.
   The production contract above was additionally demoed end to end on

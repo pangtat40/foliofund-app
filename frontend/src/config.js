@@ -4,9 +4,9 @@ export const CONFIG = {
   chainId: 61999,
   chainName: "GenLayer Studionet",
   rpcUrl: "https://studio.genlayer.com/api",
-  contractAddress: "0xeEB23dA937fFd64f887492771644a9B84A327E7C",
+  contractAddress: "0xA38fb625cC80dDBef01ae33100A7814CCccaEFf3",
   explorerUrl:
-    "https://explorer-studio.genlayer.com/address/0xeEB23dA937fFd64f887492771644a9B84A327E7C",
+    "https://explorer-studio.genlayer.com/address/0xA38fb625cC80dDBef01ae33100A7814CCccaEFf3",
   repoUrl: "https://github.com/pangtat40/foliofund-app",
   // Write methods (payable marked): create_campaign*, contribute*,
   // submit_batch, review_batch, resubmit_batch, challenge_batch*,

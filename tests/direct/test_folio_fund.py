@@ -159,3 +159,64 @@ def test_validation_and_close_refund(
     assert fund.claim_refund(cid) == str(2 * GEN)
     with direct_vm.expect_revert("nothing to refund"):
         fund.claim_refund(cid)
+
+
+def test_dead_counter_evidence_settles_inconclusive(
+    direct_vm, direct_deploy, direct_alice, direct_bob, direct_charlie, clock
+):
+    """Reviewer case: counter-evidence URL fails render and GET.
+
+    Adjudication must return a complete INCONCLUSIVE result (same
+    validator check) instead of raising: archivist paid, bond
+    refunded, batch settled, campaign refunds can open.
+    """
+    fund = deploy(direct_vm, direct_deploy, direct_alice)
+    cid = open_campaign(direct_vm, fund, direct_alice)
+    bid = submit(direct_vm, fund, direct_bob, cid)
+    mock_verdict(direct_vm, "APPROVE")
+    assert fund.review_batch(bid) == "APPROVE"
+
+    direct_vm.sender = direct_charlie
+    direct_vm.value = GEN // 5
+    fund.challenge_batch(bid, "https://dead.invalid/counter", "gone")
+    direct_vm.value = 0
+    assert fund.get_campaign(cid)["bonds_held"] == str(GEN // 5)
+
+    # Manifest still fetchable; counter-evidence unmocked = dead.
+    direct_vm.clear_mocks()
+    direct_vm.mock_web("example\\.com", {"status": 200, "body": "manifest"})
+    assert fund.adjudicate_challenge(bid) == "INCONCLUSIVE"
+    batch = fund.get_batch(bid)
+    assert batch["status"] == "PAID"
+    assert batch["challenge_verdict"] == "INCONCLUSIVE"
+    assert "counter-evidence fetch failed" in batch["verdict_reason"]
+    campaign = fund.get_campaign(cid)
+    assert campaign["bonds_held"] == "0"
+    assert campaign["pending_batches"] == 0
+
+    # Refunds can now open: close + claim the unused pool.
+    direct_vm.sender = direct_alice
+    assert fund.close_campaign(cid) == "CLOSED"
+    assert fund.claim_refund(cid) == str(4 * GEN)
+
+
+def test_dead_manifest_review_returns_correct(
+    direct_vm, direct_deploy, direct_alice, direct_bob, clock
+):
+    """Symmetric case: manifest URL dead at review -> CORRECT, and a
+    second dead round settles REJECT freeing the reservation."""
+    fund = deploy(direct_vm, direct_deploy, direct_alice)
+    cid = open_campaign(direct_vm, fund, direct_alice)
+    bid = submit(direct_vm, fund, direct_bob, cid,
+                 url="https://dead.invalid/manifest")
+    direct_vm.clear_mocks()  # nothing fetchable
+    assert fund.review_batch(bid) == "CORRECT"
+    assert fund.get_batch(bid)["status"] == "CORRECTION"
+
+    direct_vm.sender = direct_bob
+    fund.resubmit_batch(bid, "https://dead.invalid/manifest-2", "retry")
+    assert fund.review_batch(bid) == "CORRECT"
+    assert fund.get_batch(bid)["status"] == "REJECTED"
+    campaign = fund.get_campaign(cid)
+    assert campaign["reserved_pool"] == "0"
+    assert campaign["available_pool"] == str(6 * GEN)
